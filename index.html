@@ -108,14 +108,24 @@
     @media(max-width:850px){.services-summary{align-items:flex-start}.services-summary-side{align-items:flex-start}.services-summary-side .section-note{text-align:left}}
     @media(max-width:560px){.services-summary{display:flex;flex-direction:column;align-items:flex-start;gap:12px}.services-summary-side{width:100%;align-items:flex-start}.services-summary-side .section-note{margin:0;text-align:left}}
 
-    .services-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.78fr);gap:clamp(36px,7vw,100px);align-items:start}
+    .services-layout{display:block;padding-top:8px}
     .services-list{border-top:1px solid #bcbab4}
     .service-line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;padding:22px 0;border-bottom:1px solid #bcbab4}
     .service-line-number{font-size:11px;letter-spacing:.08em;color:#77746d;padding-top:5px}
     .service-line h3{font-size:19px;line-height:1.4;font-weight:500;margin:0 0 5px;color:#101110}
     .service-line p{font-size:13px;line-height:1.8;color:#55534e;margin:0}
-    .pricing-wrap{border-top:1px solid #101110}
-    .pricing-scope-note{margin:18px 0 0;padding:12px 14px;border-left:3px solid #101110;background:#e5e2da;color:#101110;font-size:12px;line-height:1.7;font-weight:600}
+    .event-pricing-disclosure{margin-top:18px;border-top:1px solid #bcbab4;border-bottom:1px solid #bcbab4}
+    .event-pricing-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none;cursor:pointer;padding:15px 0;color:#101110}
+    .event-pricing-summary::-webkit-details-marker{display:none}
+    .event-pricing-summary::marker{content:""}
+    .event-pricing-title{display:flex;flex-direction:column;gap:4px}
+    .event-pricing-title strong{font-size:15px;font-weight:600}
+    .event-pricing-title small{font-size:10px;letter-spacing:.1em;color:#66635d;text-transform:uppercase}
+    .event-pricing-toggle{font-size:12px;color:#44413b;white-space:nowrap}
+    .event-pricing-toggle::after{content:"＋";margin-left:8px;font-size:15px}
+    .event-pricing-disclosure[open] .event-pricing-toggle::after{content:"－"}
+    .pricing-wrap{padding:0 0 20px}
+    .pricing-scope-note{margin:0 0 8px;padding:12px 14px;border-left:3px solid #101110;background:#e5e2da;color:#101110;font-size:12px;line-height:1.7;font-weight:600}
     .pricing-heading{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:15px 0 13px;border-bottom:1px solid #bcbab4}
     .pricing-heading h3{font-size:20px;font-weight:600;margin:0;color:#101110}
     .pricing-heading span{font-size:10px;letter-spacing:.12em;color:#66635d;text-transform:uppercase}
@@ -181,27 +191,39 @@
           </summary>
         <div class="services-layout">
           <div class="services-list" aria-label="攝影服務項目">
-            <article class="service-line"><span class="service-line-number">01</span><div><h3>活動紀錄攝影</h3><p>論壇、講座、展演、活動、婚禮與宴會。</p></div></article>
+            <article class="service-line">
+              <span class="service-line-number">01</span>
+              <div>
+                <h3>活動紀錄攝影</h3>
+                <p>論壇、講座、展演、活動、婚禮與宴會。</p>
+                <details class="event-pricing-disclosure">
+                  <summary class="event-pricing-summary">
+                    <span class="event-pricing-title"><strong>活動攝影報價</strong><small>Event Photography Pricing</small></span>
+                    <span class="event-pricing-toggle">查看時數與費用</span>
+                  </summary>
+                  <div class="pricing-wrap">
+                    <p class="pricing-scope-note">以下價格僅適用於活動紀錄攝影，不適用於其他攝影服務。</p>
+                    <div class="pricing-heading"><h3>活動攝影報價</h3><span>Event Photography Pricing</span></div>
+                    <table class="pricing-table">
+                      <thead><tr><th scope="col">拍攝時數</th><th scope="col">費用</th></tr></thead>
+                      <tbody>
+                        <tr><td>1 小時</td><td>NT$3,000</td></tr>
+                        <tr><td>2 小時</td><td>NT$5,000</td></tr>
+                        <tr><td>3 小時</td><td>NT$7,000</td></tr>
+                        <tr><td>4 小時</td><td>NT$9,000</td></tr>
+                        <tr><td>5 小時</td><td>NT$11,000</td></tr>
+                        <tr><td>6 小時</td><td>NT$13,000</td></tr>
+                        <tr><td>8 小時</td><td>NT$17,000</td></tr>
+                      </tbody>
+                    </table>
+                    <p class="pricing-note">首小時 NT$3,000，第二小時起每小時 NT$2,000。人像、商品及餐飲攝影依實際需求另行報價。</p>
+                  </div>
+                </details>
+              </div>
+            </article>
             <article class="service-line"><span class="service-line-number">02</span><div><h3>人像與形象攝影</h3><p>個人形象照、人像寫真與人物紀錄。</p></div></article>
             <article class="service-line"><span class="service-line-number">03</span><div><h3>商品與商業攝影</h3><p>商品攝影、品牌形象與商業宣傳素材。</p></div></article>
             <article class="service-line"><span class="service-line-number">04</span><div><h3>食物與餐飲攝影</h3><p>餐點攝影、菜單影像與食品商品。</p></div></article>
-          </div>
-          <div class="pricing-wrap">
-            <p class="pricing-scope-note">以下價格僅適用於「活動紀錄攝影」，不適用於其他攝影服務。</p>
-            <div class="pricing-heading"><h3>活動攝影報價</h3><span>Event Photography Pricing</span></div>
-            <table class="pricing-table">
-              <thead><tr><th scope="col">拍攝時數</th><th scope="col">費用</th></tr></thead>
-              <tbody>
-                <tr><td>1 小時</td><td>NT$3,000</td></tr>
-                <tr><td>2 小時</td><td>NT$5,000</td></tr>
-                <tr><td>3 小時</td><td>NT$7,000</td></tr>
-                <tr><td>4 小時</td><td>NT$9,000</td></tr>
-                <tr><td>5 小時</td><td>NT$11,000</td></tr>
-                <tr><td>6 小時</td><td>NT$13,000</td></tr>
-                <tr><td>8 小時</td><td>NT$17,000</td></tr>
-              </tbody>
-            </table>
-            <p class="pricing-note">本價目表僅適用於活動紀錄攝影。首小時 NT$3,000，第二小時起每小時 NT$2,000；人像、商品及餐飲攝影依拍攝需求另行報價。</p>
           </div>
         </div>
         </details>
