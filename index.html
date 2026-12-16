@@ -94,6 +94,20 @@
     #services.services-pricing .eyebrow{color:#55534e}
     #services.services-pricing .section-note{color:#55534e}
     #services.services-pricing .section-head h2{color:#101110}
+    .services-disclosure{width:100%}
+    .services-summary{list-style:none;cursor:pointer;align-items:center;gap:24px}
+    .services-summary::-webkit-details-marker{display:none}
+    .services-summary::marker{content:""}
+    .services-summary-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+    .services-summary-side .section-note{margin:0;text-align:right}
+    .services-toggle-label{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.08em;color:#101110;border-bottom:1px solid #77746d;padding-bottom:5px}
+    .services-toggle-label::after{content:"+";font-size:17px;line-height:1}
+    .services-disclosure[open] .services-toggle-label::after{content:"−"}
+    .services-disclosure[open] .services-toggle-label{border-color:#101110}
+    .services-layout{padding-top:8px}
+    @media(max-width:850px){.services-summary{align-items:flex-start}.services-summary-side{align-items:flex-start}.services-summary-side .section-note{text-align:left}}
+    @media(max-width:560px){.services-summary{display:flex;flex-direction:column;align-items:flex-start;gap:12px}.services-summary-side{width:100%;align-items:flex-start}.services-summary-side .section-note{margin:0;text-align:left}}
+
     .services-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.78fr);gap:clamp(36px,7vw,100px);align-items:start}
     .services-list{border-top:1px solid #bcbab4}
     .service-line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;padding:22px 0;border-bottom:1px solid #bcbab4}
@@ -159,7 +173,11 @@
     </section>
     <section id="services" class="services-pricing">
       <div class="wrap">
-        <div class="section-head"><div><div class="eyebrow">Photography services</div><h2>Services &amp; Pricing</h2></div><p class="section-note">提供活動、人像、商業與餐飲攝影服務。以下為一般拍攝時數報價，特殊需求可另行討論。</p></div>
+        <details class="services-disclosure">
+          <summary class="section-head services-summary">
+            <div><div class="eyebrow">Photography services</div><h2>Services &amp; Pricing</h2></div>
+            <div class="services-summary-side"><p class="section-note">提供活動、人像、商業與餐飲攝影服務。活動紀錄攝影另有時數報價。</p><span class="services-toggle-label">展開服務與報價</span></div>
+          </summary>
         <div class="services-layout">
           <div class="services-list" aria-label="攝影服務項目">
             <article class="service-line"><span class="service-line-number">01</span><div><h3>活動紀錄攝影</h3><p>論壇、講座、展演、活動、婚禮與宴會。</p></div></article>
@@ -168,7 +186,7 @@
             <article class="service-line"><span class="service-line-number">04</span><div><h3>食物與餐飲攝影</h3><p>餐點攝影、菜單影像與食品商品。</p></div></article>
           </div>
           <div class="pricing-wrap">
-            <div class="pricing-heading"><h3>Hourly Rate</h3><span>拍攝時數／費用</span></div>
+            <div class="pricing-heading"><h3>Event Photography</h3><span>活動攝影時數／費用</span></div>
             <table class="pricing-table">
               <thead><tr><th scope="col">拍攝時數</th><th scope="col">費用</th></tr></thead>
               <tbody>
@@ -181,9 +199,10 @@
                 <tr><td>8 小時</td><td>NT$17,000</td></tr>
               </tbody>
             </table>
-            <p class="pricing-note">首小時 NT$3,000，第二小時起每小時 NT$2,000。</p>
+            <p class="pricing-note">本價目表僅適用於活動紀錄攝影。首小時 NT$3,000，第二小時起每小時 NT$2,000；人像、商品及餐飲攝影依拍攝需求另行報價。</p>
           </div>
         </div>
+        </details>
       </div>
     </section>
     <section id="about">
