@@ -34,7 +34,7 @@ async function getFeaturedPhotoSource(photoId) {
   });
   if (page.ok) {
     const html = await page.text();
-    const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+    const tags = html.match(/<meta\b[^>]*>/gi) || [];
     for (const tag of tags) {
       const property = (tag.match(/(?:property|name)=["']([^"']+)["']/i) || [])[1] || "";
       if (!["og:image", "twitter:image"].includes(property.toLowerCase())) continue;
