@@ -48,11 +48,35 @@ async function getAlbums() {
   const data = await flickr("flickr.photosets.getList", {
     user_id: USER_ID, per_page: "500", page: "1", primary_photo_extras: "url_m,url_z,url_c,url_l,url_o,width_m,height_m"
   });
-  return (data.photosets && data.photosets.photoset || []).map(set => ({
+  const albums = (data.photosets && data.photosets.photoset || []).map(set => ({
     id: String(set.id), title: set.title && (set.title._content || set.title) || "Untitled album",
     count: Number(set.photos || 0),
+    primaryPhotoId: String(set.primary || ""),
     cover: set.primary_photo_extras && (set.primary_photo_extras.url_z || set.primary_photo_extras.url_m || set.primary_photo_extras.url_o) || null
   }));
+
+  // Refresh the wedding/banquet album cover from its current Flickr primary photo.
+  // This prevents the portfolio thumbnail from remaining tied to an older cover URL.
+  const weddingAlbum = albums.find(album => {
+    const title = normalize(album.title);
+    return title === normalize("婚禮/宴會") || title === normalize("婚禮與宴會紀實 | Weddings & Banquets");
+  });
+  if (weddingAlbum) {
+    try {
+      const info = await flickr("flickr.photosets.getInfo", { photoset_id: weddingAlbum.id });
+      const primaryPhotoId = String(info.photoset && info.photoset.primary || weddingAlbum.primaryPhotoId || "");
+      if (primaryPhotoId) {
+        const sizes = await flickr("flickr.photos.getSizes", { photo_id: primaryPhotoId });
+        const available = sizes.sizes && sizes.sizes.size || [];
+        const preferred = ["Medium 800", "Medium 640", "Medium", "Large"];
+        const currentCover = preferred.map(label => available.find(size => size.label === label)).find(Boolean) || available[available.length - 1];
+        if (currentCover && currentCover.source) weddingAlbum.cover = currentCover.source;
+      }
+    } catch (error) {
+      // Keep the primary_photo_extras cover from getList if the refresh call fails.
+    }
+  }
+  return albums;
 }
 module.exports = async function handler(req, res) {
   const isFeaturedWorks = req.query.featured_works === "1";
@@ -63,7 +87,7 @@ module.exports = async function handler(req, res) {
   const cachePolicy = isFeaturedWorks
     ? "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
     : isCategoryList
-      ? "public, max-age=0, s-maxage=600, stale-while-revalidate=3600"
+      ? "public, max-age=0, s-maxage=60, stale-while-revalidate=300"
       : isFeaturedPhoto
         ? "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
         : "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0";
