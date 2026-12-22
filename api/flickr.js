@@ -16,6 +16,34 @@ async function flickr(method, params) {
   if (data.stat !== "ok") throw new Error(data.message || "Flickr API error");
   return data;
 }
+async function getFeaturedPhotoSource(photoId) {
+  let apiError = null;
+  try {
+    const data = await flickr("flickr.photos.getSizes", { photo_id: photoId });
+    const sizes = data.sizes && data.sizes.size || [];
+    const preferred = ["Large 2048", "Large 1600", "Large", "Medium 800", "Medium 640"];
+    const selected = preferred.map(label => sizes.find(size => size.label === label)).find(Boolean) || sizes[sizes.length - 1];
+    if (selected && selected.source) return selected.source;
+  } catch (error) {
+    apiError = error;
+  }
+
+  // Public photo-page metadata is a fallback if Flickr's getSizes endpoint fails.
+  const page = await fetch("https://www.flickr.com/photos/" + USER_ID + "/" + photoId + "/", {
+    headers: { "User-Agent": "KaoPhotographyPortfolio/1.0" }
+  });
+  if (page.ok) {
+    const html = await page.text();
+    const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+    for (const tag of tags) {
+      const property = (tag.match(/(?:property|name)=["']([^"']+)["']/i) || [])[1] || "";
+      if (!["og:image", "twitter:image"].includes(property.toLowerCase())) continue;
+      const source = (tag.match(/content=["']([^"']+)["']/i) || [])[1];
+      if (source) return source.replace(/&amp;/g, "&");
+    }
+  }
+  throw apiError || new Error("找不到這張 Flickr 照片的可用圖片來源。");
+}
 async function getAlbums() {
   const data = await flickr("flickr.photosets.getList", {
     user_id: USER_ID, per_page: "500", page: "1", primary_photo_extras: "url_m,url_z,url_c,url_l,url_o,width_m,height_m"
@@ -58,16 +86,12 @@ module.exports = async function handler(req, res) {
     if (req.query.featured_photo_id) {
       const photoId = String(req.query.featured_photo_id);
       if (!/^\d+$/.test(photoId)) return res.status(400).json({ error: "無效的 Flickr 照片編號。" });
-      const data = await flickr("flickr.photos.getSizes", { photo_id: photoId });
-      const sizes = data.sizes && data.sizes.size || [];
-      const preferred = ["Large 2048", "Large 1600", "Large", "Medium 800", "Medium 640"];
-      const selected = preferred.map(label => sizes.find(size => size.label === label)).find(Boolean) || sizes[sizes.length - 1];
-      if (!selected || !selected.source) return res.status(404).json({ error: "找不到這張 Flickr 照片的可用尺寸。" });
+      const source = await getFeaturedPhotoSource(photoId);
       if (req.query.redirect === "1") {
-        res.setHeader("Location", selected.source);
+        res.setHeader("Location", source);
         return res.status(302).end();
       }
-      return res.status(200).json({ photo: { url: selected.source, page: "https://www.flickr.com/photos/" + USER_ID + "/" + photoId } });
+      return res.status(200).json({ photo: { url: source, page: "https://www.flickr.com/photos/" + USER_ID + "/" + photoId } });
     }
     if (isFeaturedWorks) {
       const allAlbums = await getAlbums();
