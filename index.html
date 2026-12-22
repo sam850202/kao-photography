@@ -288,6 +288,17 @@ let currentPhotoIndex=0;
 let albumScrollY=0;
 // 可將下方網址替換成任一張公開 Flickr 照片網址，設定首頁主視覺；留空則自動使用 Event 第一個相簿封面。
 const FEATURED_PHOTO_ID="50323029916";
+const heroImage=document.getElementById("heroImage");
+heroImage.addEventListener("error",()=>{
+ heroImage.dataset.failed="true";
+ const fallback=(window.currentAlbums||[]).find(album=>album.cover);
+ if(fallback){
+  heroImage.onerror=null;
+  heroImage.src=fallback.cover;
+  heroImage.dataset.loaded="true";
+  heroImage.style.display="block";
+ }
+});
 const statusEl=document.getElementById("status"),albumView=document.getElementById("albumView"),photoView=document.getElementById("photoView");
 document.getElementById("year").textContent=new Date().getFullYear();
 let selectedBatches=[];
@@ -444,7 +455,7 @@ async function loadCategory(category){
  albumView.innerHTML=albums.map((a,i)=>'<button class="album" data-id="'+escapeHtml(a.id)+'" data-title="'+escapeHtml(a.title)+'"><div class="album-cover">'+(a.cover?'<img '+(i<4?'loading="eager" fetchpriority="auto" src="'+escapeHtml(a.cover)+'"':'loading="lazy" data-src="'+escapeHtml(a.cover)+'"')+' decoding="async" alt="'+escapeHtml(a.title+" 相簿封面｜Kao Photography")+'">':'')+'</div><div class="album-info"><div class="album-title">'+escapeHtml(a.title)+'</div><div class="album-meta">'+(a.count||0)+' photographs · View album ↗</div></div></button>').join("");
  observeDeferredImages(albumView);
  albumView.querySelectorAll(".album").forEach(el=>el.addEventListener("click",()=>loadPhotos(el.dataset.id,el.dataset.title)));
- const first=albums.find(a=>a.cover);const im=document.getElementById("heroImage");if(!FEATURED_PHOTO_ID&&first&&im.dataset.loaded!=="true"){im.src=first.cover;im.dataset.loaded="true";im.style.display="block";}
+ const first=albums.find(a=>a.cover);const im=document.getElementById("heroImage");if(first&&im.dataset.loaded!=="true"&&(im.dataset.failed==="true"||!FEATURED_PHOTO_ID)){im.onerror=null;im.src=first.cover;im.dataset.loaded="true";im.style.display="block";}
  }catch(e){statusEl.textContent=e.message+"。完成 Vercel 環境變數設定後即可啟用同步。";}}
 let currentAlbumId=null;
 function renderAlbumPhotos(photos,title){
