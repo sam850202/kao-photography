@@ -291,9 +291,10 @@ const FEATURED_PHOTO_ID="50323029916";
 const heroImage=document.getElementById("heroImage");
 heroImage.addEventListener("error",()=>{
  heroImage.dataset.failed="true";
+ if(heroImage.dataset.fallbackAttempted==="true")return;
  const fallback=(window.currentAlbums||[]).find(album=>album.cover);
  if(fallback){
-  heroImage.onerror=null;
+  heroImage.dataset.fallbackAttempted="true";
   heroImage.src=fallback.cover;
   heroImage.dataset.loaded="true";
   heroImage.style.display="block";
